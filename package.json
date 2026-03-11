@@ -1,0 +1,31 @@
+{
+  "name": "@thibautrey/chatons-extension-linear",
+  "version": "1.0.4",
+  "type": "module",
+  "description": "Interact with Linear (linear.app) from conversations. List, create, update, and search issues, teams, and projects.",
+  "main": "handler.js",
+  "files": [
+    "handler.js",
+    "icon.svg",
+    "chaton.extension.json",
+    "README.md"
+  ],
+  "keywords": [
+    "chatons",
+    "extension",
+    "linear",
+    "project-management",
+    "issues"
+  ],
+  "author": "Thibaut Rey",
+  "license": "MIT",
+  "chatonExtension": {
+    "capabilities": [
+      "llm.tools",
+      "storage.kv"
+    ]
+  },
+  "chatons": {
+    "name": "Linear"
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "id": "@thibautrey/chatons-extension-linear",
+  "name": "Linear",
+  "version": "1.0.4",
+  "description": "Interact with Linear (linear.app) from conversations. List, create, update, and search issues, teams, and projects.",
+  "icon": "icon.svg",
+  "capabilities": [
+    "llm.tools",
+    "storage.kv"
+  ],
+  "apis": {
+    "exposes": [
+      {
+        "name": "linear.list_issues",
+        "version": "1.0.0"
+      },
+      {
+        "name": "linear.create_issue",
+        "version": "1.0.0"
+      },
+      {
+        "name": "linear.update_issue",
+        "version": "1.0.0"
+      },
+      {
+        "name": "linear.get_issue",
+        "version": "1.0.0"
+      },
+      {
+        "name": "linear.list_teams",
+        "version": "1.0.0"
+      },
+      {
+        "name": "linear.list_projects",
+        "version": "1.0.0"
+      },
+      {
+        "name": "linear.add_comment",
+        "version": "1.0.0"
+      },
+      {
+        "name": "linear.search_issues",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "llm": {
+    "tools": [
+      {
+        "name": "linear_list_issues",
+        "label": "List Linear issues",
+        "description": "List issues from Linear with optional filters by team, project, assignee, or status.",
+        "promptSnippet": "List or filter Linear issues.",
+        "promptGuidelines": [
+          "Use this tool when the user asks about their Linear issues, backlog, or tasks.",
+          "Filter by team, project, assignee, or status when the user provides those details.",
+          "Use the first parameter to limit results if the user only needs a few."
+        ],
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "teamId": {
+              "type": "string",
+              "description": "Filter by team ID."
+            },
+            "projectId": {
+              "type": "string",
+              "description": "Filter by project ID."
+            },
+            "assigneeId": {
+              "type": "string",
+              "description": "Filter by assignee user ID."
+            },
+            "status": {
+              "type": "string",
+              "description": "Filter by status name (e.g. Todo, In Progress, Done)."
+            },
+            "first": {
+              "type": "number",
+              "description": "Max number of issues to return (default 20)."
+            }
+          }
+        }
+      },
+      {
+        "name": "linear_search_issues",
+        "label": "Search Linear issues",
+        "description": "Search Linear issues by text query.",
+        "promptSnippet": "Search Linear issues by keyword.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Search query text."
+            },
+            "first": {
+              "type": "number",
+              "description": "Max results (default 20)."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "linear_get_issue",
+        "label": "Get Linear issue",
+        "description": "Get detailed information about a specific Linear issue by its identifier (e.g. ENG-123) or ID.",
+        "promptSnippet": "Get details of a specific Linear issue.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "issueId": {
+              "type": "string",
+              "description": "Issue identifier (e.g. ENG-123) or UUID."
+            }
+          },
+          "required": [
+            "issueId"
+          ]
+        }
+      },
+      {
+        "name": "linear_create_issue",
+        "label": "Create Linear issue",
+        "description": "Create a new issue in Linear.",
+        "promptSnippet": "Create a new Linear issue.",
+        "promptGuidelines": [
+          "Always ask for or infer the team before creating an issue.",
+          "Use linear_list_teams first if the user hasn't specified a team."
+        ],
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "teamId": {
+              "type": "string",
+              "description": "Team ID (required). Use linear_list_teams to find it."
+            },
+            "title": {
+              "type": "string",
+              "description": "Issue title."
+            },
+            "description": {
+              "type": "string",
+              "description": "Issue description (markdown supported)."
+            },
+            "priority": {
+              "type": "number",
+              "description": "Priority: 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low."
+            },
+            "assigneeId": {
+              "type": "string",
+              "description": "Assignee user ID."
+            },
+            "projectId": {
+              "type": "string",
+              "description": "Project ID."
+            },
+            "stateId": {
+              "type": "string",
+              "description": "Workflow state ID."
+            },
+            "labelIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Label IDs to apply."
+            },
+            "estimate": {
+              "type": "number",
+              "description": "Point estimate."
+            }
+          },
+          "required": [
+            "teamId",
+            "title"
+          ]
+        }
+      },
+      {
+        "name": "linear_update_issue",
+        "label": "Update Linear issue",
+        "description": "Update an existing Linear issue. Only provided fields are changed.",
+        "promptSnippet": "Update a Linear issue's fields.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "issueId": {
+              "type": "string",
+              "description": "Issue ID or identifier (e.g. ENG-123)."
+            },
+            "title": {
+              "type": "string",
+              "description": "New title."
+            },
+            "description": {
+              "type": "string",
+              "description": "New description."
+            },
+            "priority": {
+              "type": "number",
+              "description": "Priority: 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low."
+            },
+            "assigneeId": {
+              "type": "string",
+              "description": "New assignee user ID."
+            },
+            "stateId": {
+              "type": "string",
+              "description": "New workflow state ID."
+            },
+            "projectId": {
+              "type": "string",
+              "description": "New project ID."
+            },
+            "labelIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Replace label IDs."
+            },
+            "estimate": {
+              "type": "number",
+              "description": "Point estimate."
+            }
+          },
+          "required": [
+            "issueId"
+          ]
+        }
+      },
+      {
+        "name": "linear_add_comment",
+        "label": "Add comment to Linear issue",
+        "description": "Add a comment to an existing Linear issue.",
+        "promptSnippet": "Add a comment to a Linear issue.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "issueId": {
+              "type": "string",
+              "description": "Issue ID or identifier (e.g. ENG-123)."
+            },
+            "body": {
+              "type": "string",
+              "description": "Comment body (markdown supported)."
+            }
+          },
+          "required": [
+            "issueId",
+            "body"
+          ]
+        }
+      },
+      {
+        "name": "linear_list_teams",
+        "label": "List Linear teams",
+        "description": "List all teams in the Linear workspace.",
+        "promptSnippet": "List Linear teams.",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "linear_list_projects",
+        "label": "List Linear projects",
+        "description": "List projects in Linear, optionally filtered by team.",
+        "promptSnippet": "List Linear projects.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "teamId": {
+              "type": "string",
+              "description": "Filter by team ID."
+            },
+            "first": {
+              "type": "number",
+              "description": "Max results (default 20)."
+            }
+          }
+        }
+      }
+    ]
+  }
+}
